@@ -1,0 +1,33 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+*.egg-info/
+
+# IDEs & OS
+.idea/
+.vscode/
+.claude/
+.DS_Store
+Thumbs.db
+
+# Datasets & large binary caches
+Datasets/
+inputs/
+temp_uploads/
+artifacts/cache/
+*.wav
+*.mp3
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.h5
+*.npy
+*.npz
+
+# Reference repos & legacy archive
+CMDC-Baseline-main/
+DepressionCollected/
+legacy/

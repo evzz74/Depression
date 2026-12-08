@@ -1,0 +1,23 @@
+# Core (reuse conda `pytorch` env with CUDA-enabled torch)
+torch>=2.1.0
+numpy>=1.24.0
+pandas>=2.0.0
+scipy>=1.10.0
+
+# NLP & Audio feature extraction
+transformers>=4.40.0
+safetensors>=0.4.0
+huggingface-hub>=0.23.0
+librosa>=0.10.0
+soundfile>=0.12.0
+opensmile>=2.5.0
+jieba>=0.42.1
+
+# ML & Evaluation
+scikit-learn>=1.4.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+
+# Web Demo
+flask>=3.0.0
+flask-cors>=4.0.0

@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多模态抑郁倾向评估系统 · EATD-Corpus</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0ea5e9;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      color: #fff; font-weight: 700; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+
+    main { max-width: 1120px; margin: 24px auto 56px; padding: 0 20px; }
+
+    .disclaimer-top {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+      border-radius: var(--radius); padding: 10px 14px; font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .tabs {
+      display: flex; gap: 8px; margin-bottom: 20px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      padding: 9px 16px; border-radius: 9px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: #cbd5e1; color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 20px; margin-bottom: 18px;
+    }
+    .card h2 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .card-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+    .prompt-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;
+    }
+    .prompt-card {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .prompt-head { display: flex; align-items: center; justify-content: space-between; }
+    .prompt-tag {
+      font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    }
+    .tag-positive { background: #dcfce7; color: #166534; }
+    .tag-neutral { background: #e2e8f0; color: #334155; }
+    .tag-negative { background: #fee2e2; color: #991b1b; }
+    .prompt-q { font-size: 13px; color: var(--muted); min-height: 40px; }
+
+    textarea {
+      width: 100%; min-height: 92px; resize: vertical;
+      border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px;
+      font-size: 13.5px; font-family: inherit; background: #fff;
+    }
+    textarea:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
+
+    .audio-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+      padding: 10px 22px; font-size: 14px;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-recording { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+    .audio-status { font-size: 12px; color: var(--muted); word-break: break-all; }
+    audio { width: 100%; height: 32px; margin-top: 4px; }
+
+    .action-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-top: 16px;
+    }
+
+    /* Result dashboard */
+    .result-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px; margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-value { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .bar-track {
+      width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px;
+      overflow: hidden; margin-top: 8px; position: relative;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .metric-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .metric-row {
+      display: flex; justify-content: space-between; font-size: 13px;
+      padding: 6px 0; border-bottom: 1px dashed #e2e8f0;
+    }
+    .obs-list { padding-left: 18px; font-size: 13.5px; color: #334155; }
+    .obs-list li { margin-bottom: 6px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; }
+    th { background: var(--surface-soft); color: var(--muted); font-weight: 700; }
+    tr.best-row { background: #eff6ff; }
+
+    .demo-toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
+    }
+    select {
+      border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px;
+      font-size: 13.5px; background: #fff; min-width: 240px;
+    }
+    .gt-banner {
+      display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+      padding: 12px 14px; border-radius: 10px; background: #f8fafc;
+      border: 1px solid var(--border); margin-bottom: 14px; font-size: 13.5px;
+    }
+    .chart-img {
+      width: 100%; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; margin-top: 10px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">MD</div>
+        <div>
+          <h1>多模态抑郁倾向评估系统</h1>
+          <p>EATD-Corpus · openSMILE eGeMAPS 声学韵律 + 中文预训练语义 + PyTorch 门控注意力融合</p>
+        </div>
+      </div>
+      <div class="status-pill" id="sysStatus">
+        <span class="dot"></span>
+        <span>正在连接模型服务...</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="disclaimer-top">
+      <strong>研究与演示说明：</strong>本系统基于公开科研数据集 EATD-Corpus（162 名被试，SDS 标准分阈值 53）训练，旨在展示无泄露多模态机器学习与深度学习融合方案。评估结果仅供辅助分析参考，<strong>不构成临床医疗诊断依据</strong>。
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="live">1. 访谈多模态评估</button>
+      <button class="tab-btn" data-tab="demo">2. 验证集实测演示 (n=79)</button>
+      <button class="tab-btn" data-tab="report">3. 消融实验与评估报告</button>
+    </div>
+
+    <!-- TAB 1: Live Interview Assessment -->
+    <section id="tab-live" class="tab-panel active">
+      <div class="card">
+        <h2>半结构化三问访谈输入</h2>
+        <p class="card-sub">
+          参考 EATD-Corpus 范式，提供 3 个情绪诱导问题。支持<strong>语音 + 文本多模态</strong>、<strong>纯文本</strong>或<strong>纯语音</strong>输入（后端自动路由到对应独立模型，无补零偏移）。
+        </p>
+
+        <div class="prompt-grid" id="promptGrid"></div>
+
+        <div class="action-bar">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" id="btnFillExample">填入演示文本</button>
+            <button class="btn" id="btnClearAll">清空全部</button>
+          </div>
+          <button class="btn btn-primary" id="btnAssess">开始多模态评估</button>
+        </div>
+      </div>
+
+      <div id="liveResultContainer" class="hidden"></div>
+    </section>
+
+    <!-- TAB 2: Held-out Validation Demo -->
+    <section id="tab-demo" class="tab-panel">
+      <div class="card">
+        <h2>EATD-Corpus 留出验证集（79 名未见被试）一键实测</h2>
+        <p class="card-sub">
+          直接读取磁盘上未参与训练的验证集被试真实语音与访谈文本，实时执行特征提取与推理，并与真实 SDS 量表分数对比。
+        </p>
+        <div class="demo-toolbar">
+          <select id="demoSelect"></select>
+          <select id="demoMode" style="min-width:160px;">
+            <option value="multimodal">多模态（语音 + 文本）</option>
+            <option value="text">仅文本模态</option>
+            <option value="audio">仅语音模态</option>
+          </select>
+          <button class="btn btn-primary" id="btnRunDemo">运行实测评估</button>
+        </div>
+        <div id="demoTranscripts" class="prompt-grid" style="margin-top:12px;"></div>
+      </div>
+
+      <div id="demoResultContainer" class="hidden"></div>
+    </section>
+
+    <!-- TAB 3: Evaluation Report & Ablation -->
+    <section id="tab-report" class="tab-panel">
+      <div class="card">
+        <h2>模态消融与模型对比（严格折内预处理 + OOF 阈值校准）</h2>
+        <p class="card-sub" id="reportMeta">加载中...</p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>模型方案</th>
+                <th>CV ROC-AUC</th>
+                <th>CV Macro-F1</th>
+                <th>Val ROC-AUC</th>
+                <th>Val PR-AUC</th>
+                <th>Val Macro-F1</th>
+                <th>抑郁类 Recall</th>
+                <th>SDS MAE</th>
+                <th>SDS Pearson r</th>
+              </tr>
+            </thead>
+            <tbody id="ablationTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>可视化诊断图表</h2>
+        <p class="card-sub">左/上图为模态消融对比；下图为留出验证集 ROC 曲线、混淆矩阵、SDS 回归散点及 PyTorch 门控注意力权重分布。</p>
+        <img class="chart-img" src="/api/reports/ablation_comparison.png" alt="Ablation Comparison" />
+        <img class="chart-img" src="/api/reports/val_diagnostics.png" alt="Validation Diagnostics" />
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const PROMPTS = [
+      { key: "positive", label: "积极访谈", tagClass: "tag-positive", question: "请聊一件最近让你感到开心、放松或有成就感的事情，或者介绍一下你的好朋友。" },
+      { key: "neutral",  label: "中性访谈", tagClass: "tag-neutral",  question: "请简单介绍一下你的日常学习/工作安排，或者你的家庭情况。" },
+      { key: "negative", label: "消极访谈", tagClass: "tag-negative", question: "请聊一件最近让你感到烦恼、压力大或不太开心的事情，或者你不喜欢的相处方式。" }
+    ];
+
+    const audioBlobs = { positive: null, neutral: null, negative: null };
+    const recorders = {};
+    let demoList = [];
+
+    // ---- Tabs ----
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // ---- Build 3 Prompt Cards ----
+    function buildPromptCards() {
+      const grid = document.getElementById("promptGrid");
+      grid.innerHTML = PROMPTS.map(p => `
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-tag ${p.tagClass}">${p.label}</span>
+            <span style="font-size:12px;color:#64748b;">${p.key}</span>
+          </div>
+          <div class="prompt-q">${p.question}</div>
+          <textarea id="txt_${p.key}" placeholder="在此输入你的回答文本（可留空仅传语音）..."></textarea>
+          <div class="audio-controls">
+            <label class="btn" style="cursor:pointer;">
+              上传音频
+              <input type="file" accept=".wav,.mp3,.ogg,.flac,.m4a" id="file_${p.key}" style="display:none;" />
+            </label>
+            <button class="btn" id="rec_${p.key}" type="button">🎙️ 录音</button>
+            <button class="btn" id="clr_${p.key}" type="button">清除音频</button>
+          </div>
+          <div class="audio-status" id="astat_${p.key}">未提供音频</div>
+          <audio id="aplay_${p.key}" controls class="hidden"></audio>
+        </div>
+      `).join("");
+
+      PROMPTS.forEach(p => {
+        document.getElementById(`file_${p.key}`).addEventListener("change", e => {
+          const f = e.target.files[0];
+          if (!f) return;
+          audioBlobs[p.key] = f;
+          showAudioPreview(p.key, f, `已上传: ${f.name} (${(f.size / 1024).toFixed(1)} KB)`);
+        });
+        document.getElementById(`clr_${p.key}`).addEventListener("click", () => {
+          audioBlobs[p.key] = null;
+          document.getElementById(`file_${p.key}`).value = "";
+          document.getElementById(`astat_${p.key}`).textContent = "未提供音频";
+          const player = document.getElementById(`aplay_${p.key}`);
+          player.src = "";
+          player.classList.add("hidden");
+        });
+        document.getElementById(`rec_${p.key}`).addEventListener("click", () => toggleRecord(p.key));
+      });
+    }
+
+    function showAudioPreview(key, blob, label) {
+      document.getElementById(`astat_${key}`).textContent = label;
+      const player = document.getElementById(`aplay_${key}`);
+      player.src = URL.createObjectURL(blob);
+      player.classList.remove("hidden");
+    }
+
+    // ---- Browser-side 16kHz PCM WAV Recorder (zero ffmpeg dependency) ----
+    async function toggleRecord(key) {
+      const btn = document.getElementById(`rec_${key}`);
+      if (recorders[key]) {
+        const rec = recorders[key];
+        delete recorders[key];
+        rec.processor.disconnect();
+        rec.source.disconnect();
+        rec.stream.getTracks().forEach(t => t.stop());
+        const wavBlob = encodeWAV(rec.chunks, rec.sampleRate);
+        await rec.ctx.close();
+        audioBlobs[key] = new File([wavBlob], `${key}_mic.wav`, { type: "audio/wav" });
+        btn.classList.remove("btn-recording");
+        btn.textContent = "🎙️ 录音";
+        showAudioPreview(key, audioBlobs[key], `已录制 WAV (${(wavBlob.size / 1024).toFixed(1)} KB)`);
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = ctx.createMediaStreamSource(stream);
+        const processor = ctx.createScriptProcessor(4096, 1, 1);
+        const chunks = [];
+        processor.onaudioprocess = e => {
+          chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+        };
+        source.connect(processor);
+        processor.connect(ctx.destination);
+        recorders[key] = { stream, ctx, source, processor, chunks, sampleRate: ctx.sampleRate };
+        btn.classList.add("btn-recording");
+        btn.textContent = "⏹ 停止录音";
+        document.getElementById(`astat_${key}`).textContent = "正在录音中...";
+      } catch (err) {
+        alert("无法访问麦克风，请检查浏览器权限或改用上传音频文件：" + err.message);
+      }
+    }
+
+    function encodeWAV(chunks, sampleRate) {
+      const length = chunks.reduce((acc, c) => acc + c.length, 0);
+      const samples = new Float32Array(length);
+      let offset = 0;
+      for (const c of chunks) { samples.set(c, offset); offset += c.length; }
+      const buffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, samples.length * 2, true);
+      let pos = 44;
+      for (let i = 0; i < samples.length; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        pos += 2;
+      }
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    // ---- Render Assessment Results ----
+    function renderResult(containerId, res) {
+      const el = document.getElementById(containerId);
+      el.classList.remove("hidden");
+
+      const probPct = (res.risk_probability * 100).toFixed(1);
+      const sdsPct = Math.min(100, Math.max(0, ((res.estimated_sds - 25) / 70) * 100));
+      const modeName = { multimodal: "多模态融合", text_only: "纯文本独立模型", audio_only: "纯语音独立模型" }[res.mode] || res.mode;
+
+      let gtHtml = "";
+      if (res.demo_ground_truth) {
+        const gt = res.demo_ground_truth;
+        const gtLabel = gt.true_label === 1 ? "抑郁倾向 (SDS ≥ 53)" : "正常范围 (SDS < 53)";
+        const match = gt.true_label === res.predicted_label;
+        gtHtml = `
+          <div class="gt-banner">
+            <strong>验证集样本 ${gt.subject_id} 真实标注：</strong>
+            <span>真实标准 SDS = <strong>${gt.true_sds}</strong>（${gtLabel}）</span>
+            <span style="padding:2px 8px;border-radius:999px;font-weight:700;background:${match ? "#dcfce7;color:#166534" : "#fee2e2;color:#991b1b"};">
+              ${match ? "✓ 分类一致" : "× 分类存在偏差"} (SDS 误差 ${Math.abs(res.estimated_sds - gt.true_sds).toFixed(1)})
+            </span>
+          </div>`;
+      }
+
+      const mb = res.modality_breakdown || {};
+      const attn = mb.attention_weights;
+      const indA = res.indicators && res.indicators.audio;
+      const indT = res.indicators && res.indicators.text;
+
+      el.innerHTML = `
+        <div class="card">
+          <h2>评估结果摘要</h2>
+          <p class="card-sub">运行模式：<strong>${modeName}</strong> · 使用模型：<code>${res.model_used}</code> · 判定阈值：${(res.threshold * 100).toFixed(1)}%</p>
+          ${gtHtml}
+
+          <div class="result-grid">
+            <div class="kpi">
+              <div class="kpi-label">抑郁倾向风险等级</div>
+              <div class="kpi-value" style="color:${res.risk_level.color};">${res.risk_level.label}</div>
+              <div class="kpi-note">模型分数 ${probPct}%（训练集交叉验证判定阈值 ${(res.threshold * 100).toFixed(1)}%）</div>
+              <div class="bar-track"><div class="bar-fill" style="width:${probPct}%;background:${res.risk_level.color};"></div></div>
+            </div>
+
+            <div class="kpi">
+              <div class="kpi-label">预估标准 SDS 量表分</div>
+              <div class="kpi-value" style="color:${res.sds_band.color};">${res.estimated_sds}</div>
+              <div class="kpi-note">${res.sds_band.level}（临床参考分界线 = 53.0）</div>
+              <div class="bar-track"><div class="bar-fill" style="width:${sdsPct}%;background:${res.sds_band.color};"></div></div>
+            </div>
+
+            <div class="kpi">
+              <div class="kpi-label">单模态对照与门控注意力</div>
+              <div class="kpi-note" style="margin-top:6px;">
+                语音子模型：${mb.audio_prob !== null ? `<strong>${(mb.audio_prob*100).toFixed(1)}%</strong> (SDS ${mb.audio_sds})` : "未输入语音"}<br/>
+                文本子模型：${mb.text_prob !== null ? `<strong>${(mb.text_prob*100).toFixed(1)}%</strong> (SDS ${mb.text_sds})` : "未输入文本"}<br/>
+                ${attn ? `PyTorch 门控权重${res.model_used === "pytorch_gated_fusion" ? "" : "（对照模型）"}：语音 <strong>${(attn.audio*100).toFixed(1)}%</strong> / 文本 <strong>${(attn.text*100).toFixed(1)}%</strong>` : ""}
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="kpi">
+              <div class="kpi-label" style="font-weight:700;color:var(--text);margin-bottom:8px;">可解释特征指标</div>
+              <ul class="metric-list">
+                ${indA ? `
+                  <li class="metric-row"><span>平均语音时长</span><strong>${indA.avg_duration_sec} 秒</strong></li>
+                  <li class="metric-row"><span>静音 / 停顿占比 (VAD)</span><strong>${(indA.avg_pause_ratio*100).toFixed(1)}%</strong></li>
+                  <li class="metric-row"><span>语速代理 (音节起始率)</span><strong>${indA.avg_speech_rate_hz} /s</strong></li>
+                  <li class="metric-row"><span>基频起伏 (F0 标准差)</span><strong>${indA.avg_pitch_variability_hz} Hz</strong></li>
+                ` : `<li class="metric-row"><span>声学指标</span><span>未提供音频</span></li>`}
+                ${indT ? `
+                  <li class="metric-row"><span>平均回答字数</span><strong>${indT.avg_char_count} 字</strong></li>
+                  <li class="metric-row"><span>第一人称比例</span><strong>${(indT.avg_first_person_ratio*100).toFixed(1)}%</strong></li>
+                  <li class="metric-row"><span>否定词比例</span><strong>${(indT.avg_negation_ratio*100).toFixed(1)}%</strong></li>
+                  <li class="metric-row"><span>正负情感词平衡度</span><strong>${indT.avg_affect_balance}</strong></li>
+                ` : `<li class="metric-row"><span>文本心理语言学指标</span><span>未提供文本</span></li>`}
+              </ul>
+            </div>
+
+            <div class="kpi">
+              <div class="kpi-label" style="font-weight:700;color:var(--text);margin-bottom:8px;">自动观察与说明</div>
+              <ul class="obs-list">
+                ${(res.observations || []).map(o => `<li>${o}</li>`).join("")}
+              </ul>
+              <p style="font-size:12px;color:#64748b;margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;">
+                ${res.disclaimer}
+              </p>
+            </div>
+          </div>
+        </div>`;
+      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    // ---- Live Submit ----
+    document.getElementById("btnAssess").addEventListener("click", async () => {
+      const btn = document.getElementById("btnAssess");
+      const form = new FormData();
+      let hasAny = false;
+      PROMPTS.forEach(p => {
+        const txt = document.getElementById(`txt_${p.key}`).value.trim();
+        if (txt) { form.append(`${p.key}_text`, txt); hasAny = true; }
+        if (audioBlobs[p.key]) { form.append(`${p.key}_audio`, audioBlobs[p.key]); hasAny = true; }
+      });
+      if (!hasAny) {
+        alert("请至少输入一段文本或上传/录制一段音频。");
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "特征提取与推理中...";
+      try {
+        const r = await fetch("/api/assess", { method: "POST", body: form });
+        const data = await r.json();
+        if (!data.success) throw new Error(data.error || "评估失败");
+        renderResult("liveResultContainer", data);
+      } catch (e) {
+        alert("评估出错: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "开始多模态评估";
+      }
+    });
+
+    document.getElementById("btnFillExample").addEventListener("click", () => {
+      document.getElementById("txt_positive").value = "最近让我放松的事情也就是偶尔看看书或者听点轻音乐，其实挺长时间没有特别强烈地觉得开心了，以前喜欢出去玩，现在提不太起兴趣。";
+      document.getElementById("txt_neutral").value = "我平时主要是在准备毕业和找工作，作息不太规律，晚上经常睡不着，白天精力不太够，效率也比较低。";
+      document.getElementById("txt_negative").value = "最近压力特别大，觉得自己什么都做不好，很焦虑也很疲惫，经常忍不住胡思乱想，不太想和别人交流，感觉很无助。";
+    });
+
+    document.getElementById("btnClearAll").addEventListener("click", () => {
+      PROMPTS.forEach(p => {
+        document.getElementById(`txt_${p.key}`).value = "";
+        document.getElementById(`clr_${p.key}`).click();
+      });
+      document.getElementById("liveResultContainer").classList.add("hidden");
+    });
+
+    // ---- Load Model Info & Demos ----
+    async function initApp() {
+      buildPromptCards();
+      try {
+        const info = await (await fetch("/api/model_info")).json();
+        if (info.success) {
+          document.getElementById("sysStatus").innerHTML = `
+            <span class="dot"></span>
+            <span>模型就绪 · ${info.best_multimodal_model} · ${info.device.toUpperCase()}</span>`;
+
+          document.getElementById("reportMeta").textContent =
+            `文本编码器：${info.text_model_name} | 声学特征：openSMILE eGeMAPS=${info.use_opensmile} | 选定多模态方案（按 OOF CV）：${info.best_multimodal_model}`;
+
+          const tbody = document.getElementById("ablationTbody");
+          const order = ["audio_only", "text_only", "early_fusion", "late_fusion", "pytorch_gated_fusion"];
+          tbody.innerHTML = order.map(k => {
+            const row = info.evaluation_summary[k];
+            const isBest = k === info.best_multimodal_model;
+            return `
+              <tr class="${isBest ? "best-row" : ""}">
+                <td>${k}${isBest ? " ★" : ""}</td>
+                <td>${row.cv.roc_auc.toFixed(4)}</td>
+                <td>${row.cv.macro_f1.toFixed(4)}</td>
+                <td><strong>${row.val.roc_auc.toFixed(4)}</strong></td>
+                <td>${row.val.pr_auc.toFixed(4)}</td>
+                <td><strong>${row.val.macro_f1.toFixed(4)}</strong></td>
+                <td>${row.val.depressed_recall.toFixed(4)}</td>
+                <td>${row.val.sds_mae.toFixed(2)}</td>
+                <td>${row.val.sds_pearson_r.toFixed(3)}</td>
+              </tr>`;
+          }).join("");
+        }
+      } catch (e) {
+        document.getElementById("sysStatus").innerHTML = `<span class="dot" style="background:#dc2626;"></span><span>后端未连接</span>`;
+      }
+
+      try {
+        const dm = await (await fetch("/api/demo_samples")).json();
+        if (dm.success) {
+          demoList = dm.samples;
+          const sel = document.getElementById("demoSelect");
+          sel.innerHTML = demoList.map(s =>
+            `<option value="${s.subject_id}">${s.subject_id} · 真实SDS=${s.true_sds} (${s.true_label === 1 ? "抑郁倾向" : "正常"})</option>`
+          ).join("");
+          sel.addEventListener("change", renderDemoTranscripts);
+          renderDemoTranscripts();
+        }
+      } catch (e) {}
+    }
+
+    function renderDemoTranscripts() {
+      const sid = document.getElementById("demoSelect").value;
+      const item = demoList.find(x => x.subject_id === sid);
+      if (!item) return;
+      document.getElementById("demoTranscripts").innerHTML = PROMPTS.map(p => `
+        <div class="prompt-card">
+          <span class="prompt-tag ${p.tagClass}">${p.label} · 转写文本</span>
+          <div style="font-size:13px;color:#334155;">${item.texts[p.key] || "（空）"}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("btnRunDemo").addEventListener("click", async () => {
+      const sid = document.getElementById("demoSelect").value;
+      const mode = document.getElementById("demoMode").value;
+      const btn = document.getElementById("btnRunDemo");
+      btn.disabled = true;
+      btn.textContent = "实测推理中...";
+      try {
+        const r = await fetch(`/api/assess_demo/${sid}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode }),
+        });
+        const data = await r.json();
+        if (!data.success) throw new Error(data.error || "实测失败");
+        renderResult("demoResultContainer", data);
+      } catch (e) {
+        alert("实测出错: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "运行实测评估";
+      }
+    });
+
+    initApp();
+  </script>
+</body>
+</html>
