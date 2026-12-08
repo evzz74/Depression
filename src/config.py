@@ -2,6 +2,9 @@
 import os
 from pathlib import Path
 
+# Avoid Windows OpenMP duplicate runtime abort when PyTorch + CTranslate2 coexist
+os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
+
 # Project paths
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "inputs"
@@ -41,4 +44,5 @@ DEFAULT_TEXT_MODEL = os.environ.get("DEPRESSION_TEXT_MODEL", "IDEA-CCNL/Erlangsh
 TEXT_MODEL_REVISIONS = {
     "IDEA-CCNL/Erlangshen-Roberta-110M-Sentiment": "7c257c5cde3225d0789acfa8d67eb043289b0295",
 }
+DEFAULT_ASR_MODEL = os.environ.get("DEPRESSION_ASR_MODEL", "small")
 HF_MIRROR = os.environ.get("HF_ENDPOINT", "https://hf-mirror.com")

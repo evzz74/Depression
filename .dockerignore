@@ -1,0 +1,14 @@
+.git/
+.venv/
+.idea/
+.vscode/
+.claude/
+__pycache__/
+*.pyc
+Datasets/
+inputs/
+legacy/
+CMDC-Baseline-main/
+DepressionCollected/
+temp_uploads/
+artifacts/cache/

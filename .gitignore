@@ -31,3 +31,5 @@ artifacts/cache/
 CMDC-Baseline-main/
 DepressionCollected/
 legacy/
+
+.pytest_cache/

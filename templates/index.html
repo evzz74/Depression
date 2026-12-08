@@ -14,7 +14,6 @@
       --muted: #475569;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --accent: #0ea5e9;
       --ok: #16a34a;
       --warn: #d97706;
       --danger: #dc2626;
@@ -36,7 +35,7 @@
       z-index: 20;
     }
     .header-inner {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 14px 20px;
       display: flex;
@@ -61,7 +60,7 @@
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
 
-    main { max-width: 1120px; margin: 24px auto 56px; padding: 0 20px; }
+    main { max-width: 1140px; margin: 24px auto 56px; padding: 0 20px; }
 
     .disclaimer-top {
       background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
@@ -80,9 +79,7 @@
       cursor: pointer; transition: all 0.15s ease;
     }
     .tab-btn:hover { border-color: #cbd5e1; color: var(--text); }
-    .tab-btn.active {
-      background: var(--primary); color: #fff; border-color: var(--primary);
-    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
@@ -117,32 +114,38 @@
     }
     textarea:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
 
-    .audio-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .audio-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       border: 1px solid var(--border); background: #fff; color: var(--text);
-      padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
       cursor: pointer; transition: all 0.15s ease;
     }
     .btn:hover { background: #f1f5f9; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary {
       background: var(--primary); color: #fff; border-color: var(--primary);
       padding: 10px 22px; font-size: 14px;
     }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-asr { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
     .btn-recording { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
     .audio-status { font-size: 12px; color: var(--muted); word-break: break-all; }
-    audio { width: 100%; height: 32px; margin-top: 4px; }
+    audio { width: 100%; height: 32px; margin-top: 2px; }
 
     .action-bar {
       display: flex; align-items: center; justify-content: space-between;
       flex-wrap: wrap; gap: 12px; margin-top: 16px;
+      padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .toggle-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--text); cursor: pointer; user-select: none;
     }
 
     /* Result dashboard */
     .result-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 14px; margin-bottom: 16px;
     }
     .kpi {
@@ -150,23 +153,47 @@
       border-radius: 10px; padding: 14px;
     }
     .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .kpi-value { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
-    .kpi-note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .kpi-value { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-note { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
 
-    .bar-track {
-      width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px;
-      overflow: hidden; margin-top: 8px; position: relative;
+    /* Calibrated gauge bar with gray zone + threshold marker */
+    .gauge-track {
+      width: 100%; height: 12px; background: #e2e8f0; border-radius: 999px;
+      margin-top: 10px; position: relative; overflow: visible;
     }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .gauge-gray-zone {
+      position: absolute; top: 0; bottom: 0;
+      background: rgba(217, 119, 6, 0.24); border-radius: 4px;
+    }
+    .gauge-fill {
+      position: absolute; top: 0; bottom: 0; left: 0;
+      border-radius: 999px; transition: width 0.35s ease;
+    }
+    .gauge-cutoff {
+      position: absolute; top: -4px; bottom: -4px; width: 2px;
+      background: #0f172a; z-index: 3;
+    }
+    .gauge-legend {
+      display: flex; justify-content: space-between; font-size: 11px;
+      color: var(--muted); margin-top: 6px;
+    }
 
+    .badge-inline {
+      display: inline-block; font-size: 11.5px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; margin-left: 6px;
+    }
     .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
-    .metric-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .metric-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
     .metric-row {
       display: flex; justify-content: space-between; font-size: 13px;
-      padding: 6px 0; border-bottom: 1px dashed #e2e8f0;
+      padding: 5px 0; border-bottom: 1px dashed #e2e8f0;
     }
     .obs-list { padding-left: 18px; font-size: 13.5px; color: #334155; }
     .obs-list li { margin-bottom: 6px; }
+    .asr-banner {
+      background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;
+      border-radius: 9px; padding: 10px 12px; font-size: 12.5px; margin-bottom: 14px;
+    }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; }
@@ -182,7 +209,7 @@
       font-size: 13.5px; background: #fff; min-width: 240px;
     }
     .gt-banner {
-      display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
       padding: 12px 14px; border-radius: 10px; background: #f8fafc;
       border: 1px solid var(--border); margin-bottom: 14px; font-size: 13.5px;
     }
@@ -200,7 +227,7 @@
         <div class="brand-badge">MD</div>
         <div>
           <h1>多模态抑郁倾向评估系统</h1>
-          <p>EATD-Corpus · openSMILE eGeMAPS 声学韵律 + 中文预训练语义 + PyTorch 门控注意力融合</p>
+          <p>EATD-Corpus · 本地 GPU Whisper ASR + openSMILE eGeMAPS + Erlangshen 情感表征 + PyTorch 门控融合</p>
         </div>
       </div>
       <div class="status-pill" id="sysStatus">
@@ -212,11 +239,11 @@
 
   <main>
     <div class="disclaimer-top">
-      <strong>研究与演示说明：</strong>本系统基于公开科研数据集 EATD-Corpus（162 名被试，SDS 标准分阈值 53）训练，旨在展示无泄露多模态机器学习与深度学习融合方案。评估结果仅供辅助分析参考，<strong>不构成临床医疗诊断依据</strong>。
+      <strong>研究与演示说明：</strong>本系统基于公开科研数据集 EATD-Corpus（162 名被试，SDS 标准分阈值 53）训练，采用折内 Winsorization 截断与嵌套 CV 防泄露方案。评估结果仅供辅助分析参考，<strong>不构成临床医疗诊断依据</strong>。
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="live">1. 访谈多模态评估</button>
+      <button class="tab-btn active" data-tab="live">1. 语音/文本访谈评估</button>
       <button class="tab-btn" data-tab="demo">2. 验证集实测演示 (n=79)</button>
       <button class="tab-btn" data-tab="report">3. 消融实验与评估报告</button>
     </div>
@@ -224,19 +251,23 @@
     <!-- TAB 1: Live Interview Assessment -->
     <section id="tab-live" class="tab-panel active">
       <div class="card">
-        <h2>半结构化三问访谈输入</h2>
+        <h2>半结构化三问访谈输入（支持对着麦克风直接说 3 句话）</h2>
         <p class="card-sub">
-          参考 EATD-Corpus 范式，提供 3 个情绪诱导问题。支持<strong>语音 + 文本多模态</strong>、<strong>纯文本</strong>或<strong>纯语音</strong>输入（后端自动路由到对应独立模型，无补零偏移）。
+          参考 EATD-Corpus 范式提供 3 个情绪诱导问题。开启本地 GPU 语音转写后，<strong>只需录音或上传音频即可自动转文字并触发完整多模态融合</strong>；也支持纯文本或纯语音独立评估。
         </p>
 
         <div class="prompt-grid" id="promptGrid"></div>
 
         <div class="action-bar">
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn" id="btnFillExample">填入演示文本</button>
-            <button class="btn" id="btnClearAll">清空全部</button>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <label class="toggle-label">
+              <input type="checkbox" id="chkAutoAsr" checked />
+              <span>启用本地 GPU 语音自动转写（Whisper）</span>
+            </label>
+            <button class="btn" id="btnFillExample" type="button">填入演示文本</button>
+            <button class="btn" id="btnClearAll" type="button">清空全部</button>
           </div>
-          <button class="btn btn-primary" id="btnAssess">开始多模态评估</button>
+          <button class="btn btn-primary" id="btnAssess" type="button">开始多模态评估</button>
         </div>
       </div>
 
@@ -248,7 +279,7 @@
       <div class="card">
         <h2>EATD-Corpus 留出验证集（79 名未见被试）一键实测</h2>
         <p class="card-sub">
-          直接读取磁盘上未参与训练的验证集被试真实语音与访谈文本，实时执行特征提取与推理，并与真实 SDS 量表分数对比。
+          直接读取未参与训练的验证集被试真实语音与访谈文本，实时执行特征提取与推理，并与真实 SDS 量表分数对比。
         </p>
         <div class="demo-toolbar">
           <select id="demoSelect"></select>
@@ -257,7 +288,7 @@
             <option value="text">仅文本模态</option>
             <option value="audio">仅语音模态</option>
           </select>
-          <button class="btn btn-primary" id="btnRunDemo">运行实测评估</button>
+          <button class="btn btn-primary" id="btnRunDemo" type="button">运行实测评估</button>
         </div>
         <div id="demoTranscripts" class="prompt-grid" style="margin-top:12px;"></div>
       </div>
@@ -268,7 +299,7 @@
     <!-- TAB 3: Evaluation Report & Ablation -->
     <section id="tab-report" class="tab-panel">
       <div class="card">
-        <h2>模态消融与模型对比（严格折内预处理 + OOF 阈值校准）</h2>
+        <h2>模态消融与模型对比（折内 Winsorization + 严格嵌套 CV）</h2>
         <p class="card-sub" id="reportMeta">加载中...</p>
         <div style="overflow-x:auto;">
           <table>
@@ -292,7 +323,7 @@
 
       <div class="card">
         <h2>可视化诊断图表</h2>
-        <p class="card-sub">左/上图为模态消融对比；下图为留出验证集 ROC 曲线、混淆矩阵、SDS 回归散点及 PyTorch 门控注意力权重分布。</p>
+        <p class="card-sub">上图为模态消融对比；下图为留出验证集 ROC 曲线、混淆矩阵、SDS 回归散点（Winsorization 已消除离群值）及 PyTorch 门控注意力权重分布。</p>
         <img class="chart-img" src="/api/reports/ablation_comparison.png" alt="Ablation Comparison" />
         <img class="chart-img" src="/api/reports/val_diagnostics.png" alt="Validation Diagnostics" />
       </div>
@@ -330,13 +361,14 @@
             <span style="font-size:12px;color:#64748b;">${p.key}</span>
           </div>
           <div class="prompt-q">${p.question}</div>
-          <textarea id="txt_${p.key}" placeholder="在此输入你的回答文本（可留空仅传语音）..."></textarea>
+          <textarea id="txt_${p.key}" placeholder="可直接打字，或点击下方“录音 / 上传音频”自动转写为中文文本..."></textarea>
           <div class="audio-controls">
+            <button class="btn" id="rec_${p.key}" type="button">🎙️ 录音</button>
             <label class="btn" style="cursor:pointer;">
               上传音频
               <input type="file" accept=".wav,.mp3,.ogg,.flac,.m4a" id="file_${p.key}" style="display:none;" />
             </label>
-            <button class="btn" id="rec_${p.key}" type="button">🎙️ 录音</button>
+            <button class="btn btn-asr hidden" id="asr_${p.key}" type="button">✨ 转写文字</button>
             <button class="btn" id="clr_${p.key}" type="button">清除音频</button>
           </div>
           <div class="audio-status" id="astat_${p.key}">未提供音频</div>
@@ -345,16 +377,21 @@
       `).join("");
 
       PROMPTS.forEach(p => {
-        document.getElementById(`file_${p.key}`).addEventListener("change", e => {
+        document.getElementById(`file_${p.key}`).addEventListener("change", async e => {
           const f = e.target.files[0];
           if (!f) return;
           audioBlobs[p.key] = f;
           showAudioPreview(p.key, f, `已上传: ${f.name} (${(f.size / 1024).toFixed(1)} KB)`);
+          if (document.getElementById("chkAutoAsr").checked && !document.getElementById(`txt_${p.key}`).value.trim()) {
+            await runSingleASR(p.key);
+          }
         });
+        document.getElementById(`asr_${p.key}`).addEventListener("click", () => runSingleASR(p.key));
         document.getElementById(`clr_${p.key}`).addEventListener("click", () => {
           audioBlobs[p.key] = null;
           document.getElementById(`file_${p.key}`).value = "";
           document.getElementById(`astat_${p.key}`).textContent = "未提供音频";
+          document.getElementById(`asr_${p.key}`).classList.add("hidden");
           const player = document.getElementById(`aplay_${p.key}`);
           player.src = "";
           player.classList.add("hidden");
@@ -365,12 +402,40 @@
 
     function showAudioPreview(key, blob, label) {
       document.getElementById(`astat_${key}`).textContent = label;
+      document.getElementById(`asr_${key}`).classList.remove("hidden");
       const player = document.getElementById(`aplay_${key}`);
       player.src = URL.createObjectURL(blob);
       player.classList.remove("hidden");
     }
 
-    // ---- Browser-side 16kHz PCM WAV Recorder (zero ffmpeg dependency) ----
+    async function runSingleASR(key) {
+      if (!audioBlobs[key]) return;
+      const btn = document.getElementById(`asr_${key}`);
+      const stat = document.getElementById(`astat_${key}`);
+      btn.disabled = true;
+      btn.textContent = "转写中...";
+      stat.textContent = "正在调用本地 GPU Whisper 转写中文...";
+      try {
+        const fd = new FormData();
+        fd.append("audio", audioBlobs[key]);
+        const r = await fetch("/api/transcribe", { method: "POST", body: fd });
+        const data = await r.json();
+        if (!data.success) throw new Error(data.error || "转写失败");
+        if (data.text) {
+          document.getElementById(`txt_${key}`).value = data.text;
+          stat.textContent = `已转写 (${data.elapsed_sec}s · ${data.device.toUpperCase()})`;
+        } else {
+          stat.textContent = "未检测到清晰人声，请重试或手动输入文本";
+        }
+      } catch (err) {
+        stat.textContent = "转写出错: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ 转写文字";
+      }
+    }
+
+    // ---- Browser-side 16kHz PCM WAV Recorder ----
     async function toggleRecord(key) {
       const btn = document.getElementById(`rec_${key}`);
       if (recorders[key]) {
@@ -385,6 +450,9 @@
         btn.classList.remove("btn-recording");
         btn.textContent = "🎙️ 录音";
         showAudioPreview(key, audioBlobs[key], `已录制 WAV (${(wavBlob.size / 1024).toFixed(1)} KB)`);
+        if (document.getElementById("chkAutoAsr").checked) {
+          await runSingleASR(key);
+        }
         return;
       }
 
@@ -402,7 +470,7 @@
         recorders[key] = { stream, ctx, source, processor, chunks, sampleRate: ctx.sampleRate };
         btn.classList.add("btn-recording");
         btn.textContent = "⏹ 停止录音";
-        document.getElementById(`astat_${key}`).textContent = "正在录音中...";
+        document.getElementById(`astat_${key}`).textContent = "正在录音中... 再次点击停止并自动转写";
       } catch (err) {
         alert("无法访问麦克风，请检查浏览器权限或改用上传音频文件：" + err.message);
       }
@@ -444,8 +512,30 @@
       el.classList.remove("hidden");
 
       const probPct = (res.risk_probability * 100).toFixed(1);
+      const thPct = (res.threshold * 100).toFixed(1);
+      const cal = res.calibration_band || {
+        gray_zone_low: Math.max(0, res.threshold - 0.08),
+        gray_zone_high: Math.min(1, res.threshold + 0.08),
+        margin_from_threshold: res.risk_probability - res.threshold,
+        in_gray_zone: false,
+      };
+      const grayLeft = (cal.gray_zone_low * 100).toFixed(1);
+      const grayWidth = ((cal.gray_zone_high - cal.gray_zone_low) * 100).toFixed(1);
+      const marginSign = cal.margin_from_threshold >= 0 ? "+" : "";
+      const marginPct = (cal.margin_from_threshold * 100).toFixed(1);
+
       const sdsPct = Math.min(100, Math.max(0, ((res.estimated_sds - 25) / 70) * 100));
+      const sdsCutPct = (((53 - 25) / 70) * 100).toFixed(1);
+      const sdsMae = res.sds_uncertainty_mae || 7.5;
       const modeName = { multimodal: "多模态融合", text_only: "纯文本独立模型", audio_only: "纯语音独立模型" }[res.mode] || res.mode;
+
+      let asrHtml = "";
+      if (res.asr_transcripts && Object.keys(res.asr_transcripts).length > 0) {
+        const lines = Object.entries(res.asr_transcripts)
+          .map(([k, v]) => `<strong>${k}:</strong> ${v}`)
+          .join("<br/>");
+        asrHtml = `<div class="asr-banner"><strong>本地 GPU 语音自动转写已触发多模态融合</strong>（${res.asr_backend || "Whisper"}）：<br/>${lines}</div>`;
+      }
 
       let gtHtml = "";
       if (res.demo_ground_truth) {
@@ -457,7 +547,7 @@
             <strong>验证集样本 ${gt.subject_id} 真实标注：</strong>
             <span>真实标准 SDS = <strong>${gt.true_sds}</strong>（${gtLabel}）</span>
             <span style="padding:2px 8px;border-radius:999px;font-weight:700;background:${match ? "#dcfce7;color:#166534" : "#fee2e2;color:#991b1b"};">
-              ${match ? "✓ 分类一致" : "× 分类存在偏差"} (SDS 误差 ${Math.abs(res.estimated_sds - gt.true_sds).toFixed(1)})
+              ${match ? "✓ 二分类一致" : "× 二分类偏差"} (SDS 绝对误差 ${Math.abs(res.estimated_sds - gt.true_sds).toFixed(1)})
             </span>
           </div>`;
       }
@@ -469,38 +559,60 @@
 
       el.innerHTML = `
         <div class="card">
-          <h2>评估结果摘要</h2>
-          <p class="card-sub">运行模式：<strong>${modeName}</strong> · 使用模型：<code>${res.model_used}</code> · 判定阈值：${(res.threshold * 100).toFixed(1)}%</p>
+          <h2>评估结果与校准解读</h2>
+          <p class="card-sub">运行模式：<strong>${modeName}</strong> · 使用模型：<code>${res.model_used}</code> · 相对阈值裕度：<strong>${marginSign}${marginPct}%</strong></p>
+          ${asrHtml}
           ${gtHtml}
 
           <div class="result-grid">
             <div class="kpi">
-              <div class="kpi-label">抑郁倾向风险等级</div>
-              <div class="kpi-value" style="color:${res.risk_level.color};">${res.risk_level.label}</div>
-              <div class="kpi-note">模型分数 ${probPct}%（训练集交叉验证判定阈值 ${(res.threshold * 100).toFixed(1)}%）</div>
-              <div class="bar-track"><div class="bar-fill" style="width:${probPct}%;background:${res.risk_level.color};"></div></div>
+              <div class="kpi-label">抑郁倾向分层（含校准灰区）</div>
+              <div class="kpi-value" style="color:${res.risk_level.color};">
+                ${res.risk_level.label}
+              </div>
+              <div class="kpi-note">
+                模型风险分 <strong>${probPct}%</strong> · OOF 筛查线 <strong>${thPct}%</strong><br/>
+                校准灰区：${grayLeft}% ~ ${(cal.gray_zone_high * 100).toFixed(1)}%
+              </div>
+              <div class="gauge-track" title="黑色竖线为 OOF 筛查阈值，浅橙色区域为校准灰区">
+                <div class="gauge-gray-zone" style="left:${grayLeft}%;width:${grayWidth}%;"></div>
+                <div class="gauge-fill" style="width:${probPct}%;background:${res.risk_level.color};"></div>
+                <div class="gauge-cutoff" style="left:${thPct}%;"></div>
+              </div>
+              <div class="gauge-legend"><span>0%</span><span>阈值 ${thPct}%</span><span>100%</span></div>
             </div>
 
             <div class="kpi">
-              <div class="kpi-label">预估标准 SDS 量表分</div>
-              <div class="kpi-value" style="color:${res.sds_band.color};">${res.estimated_sds}</div>
-              <div class="kpi-note">${res.sds_band.level}（临床参考分界线 = 53.0）</div>
-              <div class="bar-track"><div class="bar-fill" style="width:${sdsPct}%;background:${res.sds_band.color};"></div></div>
+              <div class="kpi-label">预估标准 SDS 量表分（含参考误差带）</div>
+              <div class="kpi-value" style="color:${res.sds_band.color};">
+                ${res.estimated_sds} <span style="font-size:15px;font-weight:600;color:#64748b;">± ${sdsMae}</span>
+              </div>
+              <div class="kpi-note">
+                ${res.sds_band.level}（临床参考分界线 = 53.0；误差带来自留出集实测 MAE）
+              </div>
+              <div class="gauge-track">
+                <div class="gauge-fill" style="width:${sdsPct}%;background:${res.sds_band.color};"></div>
+                <div class="gauge-cutoff" style="left:${sdsCutPct}%;"></div>
+              </div>
+              <div class="gauge-legend"><span>25</span><span>分界 53</span><span>95</span></div>
             </div>
 
             <div class="kpi">
               <div class="kpi-label">单模态对照与门控注意力</div>
               <div class="kpi-note" style="margin-top:6px;">
-                语音子模型：${mb.audio_prob !== null ? `<strong>${(mb.audio_prob*100).toFixed(1)}%</strong> (SDS ${mb.audio_sds})` : "未输入语音"}<br/>
-                文本子模型：${mb.text_prob !== null ? `<strong>${(mb.text_prob*100).toFixed(1)}%</strong> (SDS ${mb.text_sds})` : "未输入文本"}<br/>
-                ${attn ? `PyTorch 门控权重${res.model_used === "pytorch_gated_fusion" ? "" : "（对照模型）"}：语音 <strong>${(attn.audio*100).toFixed(1)}%</strong> / 文本 <strong>${(attn.text*100).toFixed(1)}%</strong>` : ""}
+                语音独立模型：${mb.audio_prob !== null ? `<strong>${(mb.audio_prob*100).toFixed(1)}%</strong> / 阈值 ${(mb.audio_threshold*100).toFixed(1)}% (SDS ${mb.audio_sds})` : "未输入语音"}<br/>
+                文本独立模型：${mb.text_prob !== null ? `<strong>${(mb.text_prob*100).toFixed(1)}%</strong> / 阈值 ${(mb.text_threshold*100).toFixed(1)}% (SDS ${mb.text_sds})` : "未输入文本"}<br/>
+                ${attn ? `PyTorch 门控权重：语音 <strong>${(attn.audio*100).toFixed(1)}%</strong> / 文本 <strong>${(attn.text*100).toFixed(1)}%</strong>` : "（输入双模态时展示门控注意力权重）"}
+              </div>
+              <div class="kpi-note" style="margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;color:#334155;">
+                ${res.risk_level.advice || ""}
               </div>
             </div>
           </div>
 
           <div class="two-col">
             <div class="kpi">
-              <div class="kpi-label" style="font-weight:700;color:var(--text);margin-bottom:8px;">可解释特征指标</div>
+              <div class="kpi-label" style="font-weight:700;color:var(--text);margin-bottom:8px;">可解释声学与心理语言学指标</div>
               <ul class="metric-list">
                 ${indA ? `
                   <li class="metric-row"><span>平均语音时长</span><strong>${indA.avg_duration_sec} 秒</strong></li>
@@ -518,7 +630,7 @@
             </div>
 
             <div class="kpi">
-              <div class="kpi-label" style="font-weight:700;color:var(--text);margin-bottom:8px;">自动观察与说明</div>
+              <div class="kpi-label" style="font-weight:700;color:var(--text);margin-bottom:8px;">特征观察与研究说明</div>
               <ul class="obs-list">
                 ${(res.observations || []).map(o => `<li>${o}</li>`).join("")}
               </ul>
@@ -535,6 +647,7 @@
     document.getElementById("btnAssess").addEventListener("click", async () => {
       const btn = document.getElementById("btnAssess");
       const form = new FormData();
+      form.append("auto_asr", document.getElementById("chkAutoAsr").checked ? "true" : "false");
       let hasAny = false;
       PROMPTS.forEach(p => {
         const txt = document.getElementById(`txt_${p.key}`).value.trim();
@@ -546,11 +659,17 @@
         return;
       }
       btn.disabled = true;
-      btn.textContent = "特征提取与推理中...";
+      btn.textContent = "特征提取与多模态推理中...";
       try {
         const r = await fetch("/api/assess", { method: "POST", body: form });
         const data = await r.json();
         if (!data.success) throw new Error(data.error || "评估失败");
+        if (data.asr_transcripts) {
+          Object.entries(data.asr_transcripts).forEach(([k, v]) => {
+            const box = document.getElementById(`txt_${k}`);
+            if (box && !box.value.trim()) box.value = v;
+          });
+        }
         renderResult("liveResultContainer", data);
       } catch (e) {
         alert("评估出错: " + e.message);
@@ -582,10 +701,10 @@
         if (info.success) {
           document.getElementById("sysStatus").innerHTML = `
             <span class="dot"></span>
-            <span>模型就绪 · ${info.best_multimodal_model} · ${info.device.toUpperCase()}</span>`;
+            <span>模型就绪 · ${info.best_multimodal_model} · ${info.device.toUpperCase()} · ASR 就绪</span>`;
 
           document.getElementById("reportMeta").textContent =
-            `文本编码器：${info.text_model_name} | 声学特征：openSMILE eGeMAPS=${info.use_opensmile} | 选定多模态方案（按 OOF CV）：${info.best_multimodal_model}`;
+            `文本编码器：${info.text_model_name} | 声学特征：openSMILE eGeMAPS + Winsorization | 选定多模态方案（按嵌套 CV）：${info.best_multimodal_model}`;
 
           const tbody = document.getElementById("ablationTbody");
           const order = ["audio_only", "text_only", "early_fusion", "late_fusion", "pytorch_gated_fusion"];

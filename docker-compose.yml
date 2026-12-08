@@ -1,0 +1,24 @@
+services:
+  depression-web:
+    build: .
+    container_name: multimodal-depression-assessment
+    ports:
+      - "5000:5000"
+    environment:
+      - HF_ENDPOINT=https://hf-mirror.com
+      - DEPRESSION_ASR_MODEL=small
+    volumes:
+      - ./artifacts/models:/app/artifacts/models:ro
+      - ./artifacts/reports:/app/artifacts/reports:ro
+      - ./inputs/val:/app/inputs/val:ro
+      - hf_cache:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  hf_cache:

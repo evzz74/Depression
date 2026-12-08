@@ -8,6 +8,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 from scipy.special import expit
+from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.cross_decomposition import PLSRegression
 from sklearn.decomposition import PCA
 from sklearn.feature_selection import SelectKBest, f_regression
@@ -20,6 +21,24 @@ from src.config import RANDOM_SEED, SDS_THRESHOLD
 def blend_sds_risk(classifier_score, predicted_sds, weight: float):
     """Combine the classifier score and an SDS-derived score on a common range."""
     return (1 - weight) * classifier_score + weight * expit((predicted_sds - SDS_THRESHOLD) / 10.0)
+
+
+class QuantileClipper(BaseEstimator, TransformerMixin):
+    """Fold-local Winsorization that clips extreme outliers to [low_q, high_q]."""
+
+    def __init__(self, low_q: float = 0.02, high_q: float = 0.98):
+        self.low_q = low_q
+        self.high_q = high_q
+
+    def fit(self, X, y=None):
+        arr = np.nan_to_num(np.asarray(X, dtype=np.float64), nan=0.0, posinf=0.0, neginf=0.0)
+        self.lower_ = np.quantile(arr, self.low_q, axis=0)
+        self.upper_ = np.quantile(arr, self.high_q, axis=0)
+        return self
+
+    def transform(self, X):
+        arr = np.nan_to_num(np.asarray(X, dtype=np.float64), nan=0.0, posinf=0.0, neginf=0.0)
+        return np.clip(arr, self.lower_, self.upper_)
 
 
 class SDSProjection(PLSRegression):
@@ -37,6 +56,7 @@ def build_reducer(method: str, k: int, *, seed: int = RANDOM_SEED) -> Pipeline:
         "scale": "passthrough",
     }[method]
     return Pipeline([
+        ("winsorize", QuantileClipper(low_q=0.02, high_q=0.98)),
         ("scale_inputs", StandardScaler()),
         ("project", projection),
         ("scale_components", StandardScaler() if method in ("pls", "pca") else "passthrough"),

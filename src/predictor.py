@@ -31,14 +31,53 @@ def _sds_band(score: float) -> Dict[str, str]:
     return {"level": "重度抑郁倾向", "code": "severe", "color": "#c62828"}
 
 
+GRAY_ZONE_HALF_WIDTH = 0.08
+
+
 def _risk_level(prob: float, threshold: float) -> Dict[str, str]:
-    if prob < max(0.0, threshold - 0.12):
-        return {"label": "低风险", "code": "low", "color": "#2e7d32"}
-    if prob < threshold:
-        return {"label": "需关注（临界区间）", "code": "borderline", "color": "#ed6c02"}
-    if prob < threshold + 0.22:
-        return {"label": "中高抑郁倾向", "code": "elevated", "color": "#d84315"}
-    return {"label": "高抑郁倾向", "code": "high", "color": "#c62828"}
+    """Calibrated 4-tier screening scale with an explicit gray zone around the OOF cutoff."""
+    low_cut = max(0.20, threshold - GRAY_ZONE_HALF_WIDTH)
+    gray_high = min(0.85, threshold + GRAY_ZONE_HALF_WIDTH)
+    high_cut = min(0.92, threshold + 0.22)
+    if prob < low_cut:
+        return {
+            "label": "低风险",
+            "code": "low",
+            "color": "#16a34a",
+            "advice": "低于筛查参考线，当前样本未检出明显抑郁倾向信号。",
+        }
+    if prob < gray_high:
+        return {
+            "label": "临界关注（校准灰区）",
+            "code": "borderline",
+            "color": "#d97706",
+            "advice": "处于高灵敏度筛查阈值附近，小样本概率存在一定波动，建议结合完整三问音视频与量表综合复核。",
+        }
+    if prob < high_cut:
+        return {
+            "label": "中度倾向关注",
+            "code": "elevated",
+            "color": "#ea580c",
+            "advice": "高于筛查参考线且超出灰区，建议关注近期情绪、睡眠与精力状态，必要时进行专业量表评估。",
+        }
+    return {
+        "label": "高风险提示",
+        "code": "high",
+        "color": "#dc2626",
+        "advice": "显著高于筛查参考线，建议及时寻求专业心理咨询师或精神科医生评估。",
+    }
+
+
+def _calibration_band(prob: float, threshold: float) -> Dict[str, object]:
+    low = round(max(0.0, threshold - GRAY_ZONE_HALF_WIDTH), 4)
+    high = round(min(1.0, threshold + GRAY_ZONE_HALF_WIDTH), 4)
+    return {
+        "gray_zone_low": low,
+        "threshold": round(float(threshold), 4),
+        "gray_zone_high": high,
+        "margin_from_threshold": round(float(prob - threshold), 4),
+        "in_gray_zone": bool(low <= prob <= high),
+    }
 
 
 def _build_observations(
@@ -227,20 +266,32 @@ class DepressionAssessmentService:
         final_prob = float(np.clip(final_prob, 0.0, 1.0))
         predicted_label = 1 if final_prob >= th else 0
 
+        report_summary = self.bundle.get("report_summary", {})
+        model_report = report_summary.get(model_used, {})
+        sds_mae_ref = (
+            model_report.get("val", {}).get("sds_mae")
+            or model_report.get("cv", {}).get("sds_mae")
+            or 8.0
+        )
+
         return {
             "success": True,
             "mode": mode,
             "model_used": model_used,
             "predicted_label": predicted_label,
             "risk_probability": round(final_prob, 4),
-            "threshold": th,
+            "threshold": round(float(th), 4),
             "risk_level": _risk_level(final_prob, th),
+            "calibration_band": _calibration_band(final_prob, th),
             "estimated_sds": round(final_sds, 1),
+            "sds_uncertainty_mae": round(float(sds_mae_ref), 1),
             "sds_band": _sds_band(final_sds),
             "modality_breakdown": {
                 "audio_prob": round(a_prob, 4) if a_prob is not None else None,
+                "audio_threshold": round(float(self.bundle["thresholds"]["audio_only"]), 4),
                 "audio_sds": round(float(np.clip(a_sds, 25.0, 95.0)), 1) if a_sds is not None else None,
                 "text_prob": round(t_prob, 4) if t_prob is not None else None,
+                "text_threshold": round(float(self.bundle["thresholds"]["text_only"]), 4),
                 "text_sds": round(float(np.clip(t_sds, 25.0, 95.0)), 1) if t_sds is not None else None,
                 "pytorch_gated_prob": round(pt_prob, 4) if pt_prob is not None else None,
                 "pytorch_gated_sds": round(float(np.clip(pt_sds, 25.0, 95.0)), 1) if pt_sds is not None else None,
